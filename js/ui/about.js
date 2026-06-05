@@ -12,7 +12,20 @@ const UNIT_OPTIONS = {
   precipitation: ["mm", "inch"],
 };
 
-export function initAbout(sheetEl, { onUnitsChange, onRemoveLocation, getSnapshot }) {
+const THEME_OPTIONS = [
+  ["system", "System"],
+  ["light", "Light"],
+  ["dark", "Dark"],
+];
+
+export function initAbout(sheetEl, { onUnitsChange, onThemeChange, onRemoveLocation, getSnapshot }) {
+  const themeGroup = (theme) => {
+    const opts = THEME_OPTIONS.map(
+      ([v, lbl]) => `<button class="seg${theme === v ? " active" : ""}" data-theme="${v}">${lbl}</button>`,
+    ).join("");
+    return `<section class="about-sec"><h3 class="about-h">Appearance</h3><div class="seg-group">${opts}</div></section>`;
+  };
+
   const unitGroup = (title, kind, units) => {
     const opts = UNIT_OPTIONS[kind]
       .map(
@@ -36,7 +49,7 @@ export function initAbout(sheetEl, { onUnitsChange, onRemoveLocation, getSnapsho
   };
 
   function render() {
-    const { units, locations } = getSnapshot();
+    const { units, locations, theme } = getSnapshot();
     sheetEl.innerHTML = `
       <div class="sheet-inner">
         <div class="sheet-head">
@@ -44,6 +57,7 @@ export function initAbout(sheetEl, { onUnitsChange, onRemoveLocation, getSnapsho
           <button class="link-btn" data-action="close-about">Done</button>
         </div>
         <div class="about-scroll">
+          ${themeGroup(theme)}
           ${unitGroup("Temperature", "temperature", units)}
           ${unitGroup("Wind speed", "wind", units)}
           ${unitGroup("Precipitation", "precipitation", units)}
@@ -59,11 +73,24 @@ export function initAbout(sheetEl, { onUnitsChange, onRemoveLocation, getSnapsho
               <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).<br>
               Animated icons: Meteocons by Bas Milius (MIT).</p>
           </section>
+          <section class="about-sec">
+            <h3 class="about-h">Disclaimer</h3>
+            <p class="about-p">Weather data and alerts are provided for general information only,
+              with no guarantee of accuracy, completeness, or availability. This is a personal
+              project — don't rely on it for safety-critical decisions, and always check your
+              official weather service for warnings. You use it at your own risk.</p>
+          </section>
         </div>
       </div>`;
   }
 
   sheetEl.addEventListener("click", (e) => {
+    const themeSeg = e.target.closest("[data-theme]");
+    if (themeSeg) {
+      onThemeChange(themeSeg.dataset.theme);
+      render();
+      return;
+    }
     const seg = e.target.closest("[data-unit-kind]");
     if (seg) {
       onUnitsChange({ [seg.dataset.unitKind]: seg.dataset.unitVal });

@@ -12,7 +12,7 @@ export function dailyView(daily, tz, nowMs) {
   const span = gMax - gMin || 1;
 
   const rows = daily
-    .map((d) => {
+    .map((d, i) => {
       const name = isSameLocalDay(d.date, nowMs, tz) ? "Today" : formatWeekday(d.date, tz);
       const left = ((d.tempMin - gMin) / span) * 100;
       const width = Math.max(8, ((d.tempMax - d.tempMin) / span) * 100);
@@ -20,13 +20,14 @@ export function dailyView(daily, tz, nowMs) {
         d.precipProbMax > 0
           ? `<span class="d-precip">${formatPercent(d.precipProbMax)}</span>`
           : `<span class="d-precip muted"></span>`;
-      return `<div class="day">
+      return `<div class="day tappable" data-day-index="${i}" role="button" tabindex="0" aria-label="${name} forecast">
         <span class="d-name">${name}</span>
         ${iconImg(d.condition.icon, "d-icon")}
         ${precip}
         <span class="d-min">${formatTemp(d.tempMin)}</span>
         <span class="d-bar"><span class="d-bar-fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%"></span></span>
         <span class="d-max">${formatTemp(d.tempMax)}</span>
+        <span class="d-chevron" aria-hidden="true">›</span>
       </div>`;
     })
     .join("");

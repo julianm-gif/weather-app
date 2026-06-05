@@ -32,8 +32,10 @@ export const FORECAST_FIELDS = {
     "wind_gusts_10m", "pressure_msl", "cloud_cover",
   ],
   hourly: [
-    "temperature_2m", "precipitation_probability", "precipitation",
-    "weather_code", "wind_speed_10m", "is_day",
+    "temperature_2m", "apparent_temperature", "relative_humidity_2m",
+    "precipitation_probability", "precipitation", "weather_code",
+    "wind_speed_10m", "wind_gusts_10m", "wind_direction_10m",
+    "uv_index", "surface_pressure", "cloud_cover", "is_day",
   ],
   daily: [
     "weather_code", "temperature_2m_max", "temperature_2m_min",
@@ -47,8 +49,18 @@ export const LIMITS = {
   forecastDays: 16, // fetch the max Open-Meteo allows…
   dailyDays: 14, // …surface 14 in the UI (mirrors WetterOnline's trend)
   hourlyHours: 48, // hours shown in the scrollable strip / curve
+  detailHours: 24, // hours shown in a tapped metric's detail chart
   nowcastSteps: 8, // 8 × 15 min = next 2 h for the rain nowcast
   geocodingCount: 10,
+};
+
+// Rain intensity thresholds in mm per 15-min step, plus the in-app alert window.
+// medium ≈ 2 mm/h, heavy ≈ 6 mm/h. Used by the nowcast + the "rain soon" banner.
+export const RAIN = {
+  light: 0.1,
+  medium: 0.5,
+  heavy: 1.5,
+  alertWithinMin: 30, // banner if rain ≥ medium is expected within this window
 };
 
 export const NETWORK = {
@@ -61,8 +73,13 @@ export const STORAGE = {
   units: "wx.units",
   locations: "wx.locations",
   activeId: "wx.activeId",
+  theme: "wx.theme",
+  disclaimerAck: "wx.disclaimerAck",
   cachePrefix: "wx.cache.", // + location id
 };
+
+// Theme mode: "system" follows the OS, otherwise forced light/dark. Default dark.
+export const DEFAULT_THEME = "dark"; // "system" | "light" | "dark"
 
 // Used before any saved location exists and as a geolocation-denied fallback.
 export const DEFAULT_LOCATION = {

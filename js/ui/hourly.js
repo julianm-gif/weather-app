@@ -9,14 +9,14 @@ import { tempCurveSVG } from "./tempCurve.js";
 const COL_W = 58; // px per hour column
 const CURVE_H = 46; // px height of the curve band
 
-export function hourlyView(hourly, tz, { hours = 24 } = {}) {
-  const data = hourly.slice(0, hours);
+export function hourlyView(rows, tz, { count = 24, markNow = true, title = "Hourly" } = {}) {
+  const data = rows.slice(0, count);
   if (data.length === 0) return "";
   const svg = tempCurveSVG(data.map((h) => h.temp), { colW: COL_W, height: CURVE_H });
 
   const cols = data
     .map((h, i) => {
-      const label = i === 0 ? "Now" : formatHourLabel(h.time, tz);
+      const label = markNow && i === 0 ? "Now" : formatHourLabel(h.time, tz);
       const precip =
         h.precipProb > 0
           ? `<div class="h-precip">${formatPercent(h.precipProb)}</div>`
@@ -31,7 +31,7 @@ export function hourlyView(hourly, tz, { hours = 24 } = {}) {
     .join("");
 
   return `<section class="card hourly">
-    <h2 class="card-title">Hourly</h2>
+    <h2 class="card-title">${title}</h2>
     <div class="hourly-scroll">
       <div class="hourly-track" style="width:${data.length * COL_W}px">
         <div class="hourly-curve" style="height:${CURVE_H}px">${svg}</div>

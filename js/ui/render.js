@@ -34,7 +34,7 @@ export function renderPageInner(location, entry) {
   return `<div class="page-inner">
     ${heroView(location, c, meta, { fromCache: entry.fromCache, fetchedAt: entry.fetchedAt })}
     ${precipView(data.nextRain, data.minutely15, meta.timezone)}
-    ${hourlyView(data.hourly, meta.timezone)}
+    ${hourlyView(data.hourly.slice(data.hourlyNowIndex, data.hourlyNowIndex + 48), meta.timezone)}
     ${dailyView(data.daily, meta.timezone, c.time)}
     ${detailsView(c, meta)}
     <footer class="attribution">Weather data by

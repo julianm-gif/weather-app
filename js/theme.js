@@ -17,7 +17,33 @@ const GRADIENTS = {
   storm: { day: ["#4a4a73", "#38345a", "#241f3e"], night: ["#20203a", "#18162b", "#0f0e1c"] },
 };
 
+// Light-mode palette: airy pastels keyed to condition (dark text reads on these).
+// Not split by day/night — light mode stays light.
+const LIGHT_GRADIENTS = {
+  clear: ["#7cc0ff", "#a9d6ff", "#e6f3ff"],
+  partly: ["#9cc6ef", "#c2dcf2", "#eaf3fb"],
+  cloudy: ["#aebccd", "#c6d2df", "#eef1f5"],
+  fog: ["#bcc4cd", "#d2d8de", "#eef0f3"],
+  rain: ["#92acc6", "#b6cadb", "#e1ebf3"],
+  snow: ["#c2d2e6", "#dbe6f1", "#f3f8fc"],
+  storm: ["#a39fc4", "#bfbdd6", "#e7e7f1"],
+};
+
+let themeSetting = "dark"; // "system" | "light" | "dark"
+let lastCode = null;
+let lastIsDay = true;
+
+export function effectiveMode() {
+  if (themeSetting === "system") {
+    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  return themeSetting;
+}
+
 function stops(code, isDay) {
+  if (effectiveMode() === "light") {
+    return LIGHT_GRADIENTS[weatherGroup(code)] ?? LIGHT_GRADIENTS.clear;
+  }
   const set = GRADIENTS[weatherGroup(code)] ?? GRADIENTS.clear;
   return isDay ? set.day : set.night;
 }
@@ -31,12 +57,28 @@ export function gradientFor(code, isDay) {
   };
 }
 
+// Set the theme preference and re-apply the current gradient under the new mode.
+export function setThemeMode(setting) {
+  themeSetting = setting || "dark";
+  if (lastCode != null) applyTheme(lastCode, lastIsDay);
+  else document.documentElement.dataset.mode = effectiveMode();
+  return effectiveMode();
+}
+
+// Re-apply when the OS theme changes, but only while following "system".
+window.matchMedia?.("(prefers-color-scheme: light)").addEventListener?.("change", () => {
+  if (themeSetting === "system" && lastCode != null) applyTheme(lastCode, lastIsDay);
+});
+
 let activeLayer = null; // which of the two backdrop layers currently shows
 
 export function applyTheme(code, isDay, { root = document.documentElement } = {}) {
+  lastCode = code;
+  lastIsDay = isDay;
   const g = gradientFor(code, isDay);
   root.style.setProperty("--theme-color", g.themeColor);
   root.dataset.daytime = g.isDay ? "day" : "night";
+  root.dataset.mode = effectiveMode();
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", g.themeColor);
 

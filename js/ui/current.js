@@ -27,21 +27,27 @@ function uvText(uv) {
 
 export function detailsView(c, meta) {
   const tz = meta.timezone;
-  const cell = (icon, label, value, sub = "") => `<div class="detail">
-    <div class="detail-head">${iconImg(icon, "detail-icon")}<span>${label}</span></div>
-    <div class="detail-val">${value}</div>
-    ${sub ? `<div class="detail-sub">${sub}</div>` : ""}
-  </div>`;
+  // `metric` (when set) makes the cell tappable → opens that metric's hourly chart.
+  const cell = (icon, label, value, sub = "", metric = null) => {
+    const attrs = metric
+      ? ` class="detail tappable" data-metric="${metric}" role="button" tabindex="0"`
+      : ` class="detail"`;
+    return `<div${attrs}>
+      <div class="detail-head">${iconImg(icon, "detail-icon")}<span>${label}</span>${metric ? '<span class="detail-chevron" aria-hidden="true">›</span>' : ""}</div>
+      <div class="detail-val">${value}</div>
+      ${sub ? `<div class="detail-sub">${sub}</div>` : ""}
+    </div>`;
+  };
 
   return `<section class="card details">
     <h2 class="card-title">Now</h2>
     <div class="detail-grid">
-      ${cell("windsock", "Wind", formatWind(c.windSpeed), `${windCompass(c.windDir)} · gusts ${formatWind(c.windGust)}`)}
-      ${cell("humidity", "Humidity", formatPercent(c.humidity))}
-      ${cell("uv-index", "UV index", uvText(c.uvIndexMax))}
-      ${cell("barometer", "Pressure", formatPressure(c.pressure))}
-      ${cell("raindrop", "Precipitation", formatPrecip(c.precipitation))}
-      ${cell("overcast-day", "Cloud cover", formatPercent(c.cloudCover))}
+      ${cell("windsock", "Wind", formatWind(c.windSpeed), `${windCompass(c.windDir)} · gusts ${formatWind(c.windGust)}`, "wind")}
+      ${cell("humidity", "Humidity", formatPercent(c.humidity), "", "humidity")}
+      ${cell("uv-index", "UV index", uvText(c.uvIndexMax), "", "uv")}
+      ${cell("barometer", "Pressure", formatPressure(c.pressure), "", "pressure")}
+      ${cell("raindrop", "Precipitation", formatPrecip(c.precipitation), "", "precip")}
+      ${cell("overcast-day", "Cloud cover", formatPercent(c.cloudCover), "", "cloudCover")}
       ${cell("sunrise", "Sunrise", formatClock(c.sunrise, tz))}
       ${cell("sunset", "Sunset", formatClock(c.sunset, tz))}
     </div>

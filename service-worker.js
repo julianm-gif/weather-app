@@ -3,7 +3,7 @@
 // Open-Meteo data (with a cached fallback), and the shell as an offline navigation
 // fallback. Bump CACHE_VERSION on every deploy to invalidate old caches.
 
-const CACHE_VERSION = "wx-v1";
+const CACHE_VERSION = "wx-v2";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 
@@ -22,7 +22,8 @@ const SHELL_ASSETS = [
   "js/theme.js", "js/format.js",
   "js/ui/render.js", "js/ui/current.js", "js/ui/hourly.js", "js/ui/tempCurve.js", "js/ui/daily.js",
   "js/ui/precip.js", "js/ui/locations.js", "js/ui/search.js", "js/ui/about.js", "js/ui/states.js",
-  "js/ui/helpers.js",
+  "js/ui/helpers.js", "js/ui/chart.js", "js/ui/detail.js", "js/ui/radar.js",
+  "assets/vendor/leaflet/leaflet.js", "assets/vendor/leaflet/leaflet.css",
   "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/icon-180.png",
   "assets/icons/maskable-512.png",
   ...WEATHER_ICONS,

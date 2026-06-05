@@ -21,7 +21,10 @@ export function precipView(nextRain, minutely, _tz) {
     : "";
 
   return `<section class="card precip status-${escapeHtml(nextRain.status)}">
-    <h2 class="card-title">Next rain</h2>
+    <div class="precip-head">
+      <h2 class="card-title">Next rain</h2>
+      <button class="precip-radar" data-action="open-radar">Radar ›</button>
+    </div>
     <p class="precip-msg">${escapeHtml(nextRain.message)}</p>
     <div class="pbars">${bars}</div>
     ${axis}

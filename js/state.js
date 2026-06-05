@@ -9,8 +9,9 @@
 // here (this store is the source of truth) so neither module has to import the other
 // in a cycle.
 
-import { DEFAULT_UNITS, STORAGE } from "./config.js";
+import { DEFAULT_UNITS, DEFAULT_THEME, STORAGE } from "./config.js";
 import { setUnits as syncFormatUnits } from "./format.js";
+import { setThemeMode as syncThemeMode } from "./theme.js";
 
 // --- shape --------------------------------------------------------------
 const idleEntry = () => ({ status: "idle", data: null, error: null, fetchedAt: null, fromCache: false });
@@ -18,6 +19,7 @@ const idleEntry = () => ({ status: "idle", data: null, error: null, fetchedAt: n
 function createInitialState() {
   return {
     units: { ...DEFAULT_UNITS },
+    theme: DEFAULT_THEME, // "system" | "light" | "dark"
     locations: [], // ordered: [{ id, name, admin1, country, latitude, longitude, timezone, isCurrent }]
     activeId: null, // id of the location currently shown (stable across reorders)
     byId: {}, // id -> { status, data, error, fetchedAt, fromCache }
@@ -68,6 +70,9 @@ export function hydrate() {
   if (savedUnits) state.units = { ...DEFAULT_UNITS, ...savedUnits };
   syncFormatUnits(state.units); // keep the formatter's active units aligned
 
+  state.theme = readJSON(STORAGE.theme, DEFAULT_THEME);
+  syncThemeMode(state.theme); // apply the theme mode to the document
+
   const savedLocations = readJSON(STORAGE.locations, []);
   state.locations = Array.isArray(savedLocations) ? savedLocations : [];
 
@@ -87,6 +92,14 @@ export function setUnits(partial) {
   state.units = { ...state.units, ...partial };
   syncFormatUnits(state.units);
   persistUnits();
+  notify();
+}
+
+// Theme mode: persist + apply immediately (no refetch needed).
+export function setTheme(mode) {
+  state.theme = mode;
+  writeJSON(STORAGE.theme, mode);
+  syncThemeMode(mode);
   notify();
 }
 

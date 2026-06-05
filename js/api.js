@@ -6,7 +6,7 @@
 // Times are requested as unixtime so they can be formatted in the location's tz.
 // (CLAUDE.md §3)
 
-import { ENDPOINTS, FORECAST_FIELDS, LIMITS, NETWORK, STORAGE } from "./config.js";
+import { ENDPOINTS, FORECAST_FIELDS, LIMITS, NETWORK, RAIN, STORAGE } from "./config.js";
 import { getUnits } from "./format.js";
 import { describeWeather } from "./wmo.js";
 
@@ -89,11 +89,18 @@ function zipHourly(h) {
     out.push({
       time: ms(h.time[i]),
       temp: h.temperature_2m[i],
+      feelsLike: h.apparent_temperature[i],
+      humidity: h.relative_humidity_2m[i],
       precipProb: h.precipitation_probability[i],
       precip: h.precipitation[i],
       weatherCode: h.weather_code[i],
       condition: describeWeather(h.weather_code[i], isDay),
       windSpeed: h.wind_speed_10m[i],
+      windGust: h.wind_gusts_10m[i],
+      windDir: h.wind_direction_10m[i],
+      uv: h.uv_index[i],
+      pressure: h.surface_pressure[i],
+      cloudCover: h.cloud_cover[i],
       isDay,
     });
   }
@@ -120,39 +127,63 @@ function zipDaily(d) {
   return out;
 }
 
-// Window {time,...} rows to those at/after `fromMs`, capped to n.
-function fromNow(rows, fromMs, n) {
-  let start = rows.findIndex((r) => r.time >= fromMs);
-  if (start < 0) start = 0;
-  return rows.slice(start, start + n);
+// Index of the first row at/after `fromMs` (0 if none is later).
+function firstIndexAtOrAfter(rows, fromMs) {
+  const i = rows.findIndex((r) => r.time >= fromMs);
+  return i < 0 ? 0 : i;
 }
 
 // --- rain nowcast (next ~2 h from minutely_15) --------------------------
-const RAIN_THRESHOLD = 0.1; // mm per 15-min step that counts as "rain"
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Is rain of at least medium intensity expected within the alert window? Drives the
+// in-app "rain soon" banner (no push backend — evaluated when the app is open).
+function deriveAlert(precipSeries) {
+  const buckets = Math.round(RAIN.alertWithinMin / 15); // e.g. 30 min → 2 steps
+  for (let i = 0; i <= buckets && i < precipSeries.length; i++) {
+    const p = precipSeries[i] ?? 0;
+    if (p >= RAIN.medium) {
+      const level = p >= RAIN.heavy ? "heavy" : "medium";
+      const mins = i * 15;
+      return {
+        active: true,
+        level,
+        minutesUntil: mins,
+        message: mins <= 0 ? `${cap(level)} rain right now` : `${cap(level)} rain expected in ~${mins} min`,
+      };
+    }
+  }
+  return { active: false };
+}
 
 function deriveNextRain(minutely, nowMs) {
   // Keep buckets from the in-progress 15-min step forward.
   const future = minutely.filter((m) => m.time + 15 * 60_000 > nowMs);
   const series = future.slice(0, LIMITS.nowcastSteps);
   const precipSeries = series.map((m) => m.precip ?? 0);
-  const rainingNow = series.length > 0 && precipSeries[0] >= RAIN_THRESHOLD;
+  const alert = deriveAlert(precipSeries);
+  const rainingNow = series.length > 0 && precipSeries[0] >= RAIN.light;
 
+  let base;
   if (rainingNow) {
-    const stopIdx = precipSeries.findIndex((p) => p < RAIN_THRESHOLD);
+    const stopIdx = precipSeries.findIndex((p) => p < RAIN.light);
     if (stopIdx === -1) {
-      return { status: "raining", minutesUntil: null, message: "Raining now", series: precipSeries };
+      base = { status: "raining", minutesUntil: null, message: "Raining now" };
+    } else {
+      const mins = roundTo5(stopIdx * 15);
+      base = { status: "stopping", minutesUntil: mins, message: `Rain easing in ~${mins} min` };
     }
-    const mins = roundTo5(stopIdx * 15);
-    return { status: "stopping", minutesUntil: mins, message: `Rain easing in ~${mins} min`, series: precipSeries };
+  } else {
+    const startIdx = precipSeries.findIndex((p) => p >= RAIN.light);
+    if (startIdx === -1) {
+      const hours = Math.round((series.length * 15) / 60) || 2;
+      base = { status: "dry", minutesUntil: null, message: `No rain in the next ${hours} h` };
+    } else {
+      const mins = roundTo5(startIdx * 15) || 5;
+      base = { status: "starting", minutesUntil: mins, message: `Rain starting in ~${mins} min` };
+    }
   }
-
-  const startIdx = precipSeries.findIndex((p) => p >= RAIN_THRESHOLD);
-  if (startIdx === -1) {
-    const hours = Math.round((series.length * 15) / 60) || 2;
-    return { status: "dry", minutesUntil: null, message: `No rain in the next ${hours} h`, series: precipSeries };
-  }
-  const mins = roundTo5(startIdx * 15) || 5;
-  return { status: "starting", minutesUntil: mins, message: `Rain starting in ~${mins} min`, series: precipSeries };
+  return { ...base, series: precipSeries, alert };
 }
 
 // --- full parse ---------------------------------------------------------
@@ -193,7 +224,8 @@ export function parseForecast(raw) {
     uvIndexMax: today.uvIndexMax,
   };
 
-  const hourly = fromNow(zipHourly(raw.hourly), startOfHour(nowMs), LIMITS.hourlyHours);
+  const hourly = zipHourly(raw.hourly); // full 16-day hourly; views slice as needed
+  const hourlyNowIndex = firstIndexAtOrAfter(hourly, startOfHour(nowMs));
 
   const minutelyAll = raw.minutely_15.time.map((t, i) => ({
     time: ms(t),
@@ -202,7 +234,7 @@ export function parseForecast(raw) {
   const nextRain = deriveNextRain(minutelyAll, nowMs);
   const minutely15 = minutelyAll.filter((m) => m.time + 15 * 60_000 > nowMs).slice(0, LIMITS.nowcastSteps);
 
-  return { meta, current, hourly, daily, minutely15, nextRain };
+  return { meta, current, hourly, hourlyNowIndex, daily, minutely15, nextRain };
 }
 
 // --- public API ---------------------------------------------------------

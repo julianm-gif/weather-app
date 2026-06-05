@@ -36,11 +36,43 @@
         </button>
       </header>
 
+      <div class="alert-banner" id="alert-banner" role="status" hidden>
+        <span class="alert-icon" aria-hidden="true">🌧️</span>
+        <span class="alert-text"></span>
+        <button class="alert-radar" aria-label="Open rain radar">Radar</button>
+        <button class="alert-close" aria-label="Dismiss alert">×</button>
+      </div>
+
       <main class="pager" id="pager" aria-live="polite"></main>
     </div>
 
     <div class="sheet" id="search-sheet" role="dialog" aria-modal="true" aria-label="Search locations"></div>
     <div class="sheet" id="about-sheet" role="dialog" aria-modal="true" aria-label="Settings and about"></div>
+    <div class="sheet" id="detail-sheet" role="dialog" aria-modal="true" aria-label="Forecast detail"></div>
+
+    <div class="modal" id="disclaimer" role="dialog" aria-modal="true" aria-label="Disclaimer" hidden>
+      <div class="modal-card">
+        <h2>Before you rely on this</h2>
+        <p>Weather data and any alerts come from Open-Meteo and are provided for general
+          information only — with no guarantee of accuracy, completeness, or availability.
+          This is a personal project: don't rely on it for safety-critical decisions, and
+          always check your official weather service for warnings. You use it at your own risk.</p>
+        <button class="btn" data-action="ack-disclaimer">I understand</button>
+      </div>
+    </div>
+
+    <div class="radar" id="radar" role="dialog" aria-modal="true" aria-label="Rain radar" hidden>
+      <div class="radar-map" id="radar-map"></div>
+      <header class="radar-bar">
+        <span class="radar-title">Rain radar</span>
+        <button class="link-btn" data-action="close-radar">Close</button>
+      </header>
+      <div class="radar-controls">
+        <button class="radar-play" id="radar-play" aria-label="Play radar animation">▶</button>
+        <input type="range" class="radar-slider" id="radar-slider" min="0" max="0" step="1" value="0" aria-label="Radar time" />
+        <span class="radar-time" id="radar-time"></span>
+      </div>
+    </div>
 
     <script type="module" src="js/app.js"></script>
   </body>
