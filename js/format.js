@@ -92,3 +92,18 @@ export function isSameLocalDay(aMs, bMs, tz) {
   const f = dtf(tz, { year: "numeric", month: "2-digit", day: "2-digit" });
   return f.format(aMs) === f.format(bMs);
 }
+
+// Saturday/Sunday in the location's tz (en-US gives stable "Sat"/"Sun").
+export function isWeekend(ms, tz) {
+  const wd = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(ms);
+  return wd === "Sat" || wd === "Sun";
+}
+
+// Precip-probability → bucket class for colour coding: p0 (none) … p4 (76–100%).
+export function precipClass(prob) {
+  if (prob == null || prob <= 0) return "p0";
+  if (prob <= 25) return "p1";
+  if (prob <= 50) return "p2";
+  if (prob <= 75) return "p3";
+  return "p4";
+}

@@ -3,7 +3,7 @@
 // bars are comparable across rows (CLAUDE.md §4).
 
 import { iconImg } from "./helpers.js";
-import { formatTemp, formatWeekday, formatPercent, isSameLocalDay } from "../format.js";
+import { formatTemp, formatWeekday, formatPercent, isSameLocalDay, isWeekend, precipClass } from "../format.js";
 
 export function dailyView(daily, tz, nowMs) {
   if (daily.length === 0) return "";
@@ -13,15 +13,14 @@ export function dailyView(daily, tz, nowMs) {
 
   const rows = daily
     .map((d, i) => {
-      const name = isSameLocalDay(d.date, nowMs, tz) ? "Today" : formatWeekday(d.date, tz);
+      const today = isSameLocalDay(d.date, nowMs, tz);
+      const name = today ? "Today" : formatWeekday(d.date, tz);
+      const weekend = !today && isWeekend(d.date, tz) ? " weekend" : "";
       const left = ((d.tempMin - gMin) / span) * 100;
       const width = Math.max(8, ((d.tempMax - d.tempMin) / span) * 100);
-      const precip =
-        d.precipProbMax > 0
-          ? `<span class="d-precip">${formatPercent(d.precipProbMax)}</span>`
-          : `<span class="d-precip muted"></span>`;
+      const precip = `<span class="d-precip ${precipClass(d.precipProbMax)}">${d.precipProbMax > 0 ? formatPercent(d.precipProbMax) : ""}</span>`;
       return `<div class="day tappable" data-day-index="${i}" role="button" tabindex="0" aria-label="${name} forecast">
-        <span class="d-name">${name}</span>
+        <span class="d-name${weekend}">${name}</span>
         ${iconImg(d.condition.icon, "d-icon")}
         ${precip}
         <span class="d-min">${formatTemp(d.tempMin)}</span>

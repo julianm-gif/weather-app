@@ -14,6 +14,12 @@
   --sheet-bg: rgba(22, 26, 40, 0.92);
   --dot: rgba(255, 255, 255, 0.35);
   --accent: #6db3ff;
+  /* precip-probability colour scale (p0 none … p4 high) + weekend accent */
+  --p1: #7fb2e6;
+  --p2: #58a0f0;
+  --p3: #3f93ff;
+  --p4: #74c4ff;
+  --weekend: #f0b06a;
   --radius: 24px;
   --gap: 14px;
   --pad: 16px;
@@ -32,6 +38,11 @@
   --sheet-bg: rgba(245, 248, 251, 0.94);
   --dot: rgba(16, 36, 58, 0.3);
   --accent: #1769d0;
+  --p1: #6a9fd6;
+  --p2: #3f7fd8;
+  --p3: #2168cf;
+  --p4: #0f54c0;
+  --weekend: #b9701f;
 }
 :root[data-mode="light"] .seg.active {
   background: rgba(16, 36, 58, 0.9);
@@ -374,9 +385,9 @@ a {
   color: var(--ink-dim);
 }
 .h-icon {
-  width: 30px;
-  height: 30px;
-  margin: 4px auto;
+  width: 40px;
+  height: 40px;
+  margin: 3px auto;
 }
 .h-temp {
   font-size: 15px;
@@ -392,14 +403,41 @@ a {
   color: var(--ink-faint);
 }
 
+/* precip-probability colour scale (shared by hourly + daily) */
+.h-precip.p0,
+.d-precip.p0 {
+  color: var(--ink-faint);
+}
+.h-precip.p1,
+.d-precip.p1 {
+  color: var(--p1);
+}
+.h-precip.p2,
+.d-precip.p2 {
+  color: var(--p2);
+}
+.h-precip.p3,
+.d-precip.p3 {
+  color: var(--p3);
+  font-weight: 700;
+}
+.h-precip.p4,
+.d-precip.p4 {
+  color: var(--p4);
+  font-weight: 700;
+}
+
 /* --- daily --- */
 .day {
   display: grid;
-  grid-template-columns: 44px 26px 32px 28px 1fr 28px 10px;
+  grid-template-columns: 44px 38px 34px 28px 1fr 28px 10px;
   align-items: center;
   gap: 8px;
-  padding: 7px 0;
+  padding: 6px 0;
   border-top: 1px solid var(--hairline);
+}
+.d-name.weekend {
+  color: var(--weekend);
 }
 .day.tappable {
   cursor: pointer;
@@ -421,8 +459,8 @@ a {
   font-weight: 500;
 }
 .d-icon {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   justify-self: center;
 }
 .d-precip {

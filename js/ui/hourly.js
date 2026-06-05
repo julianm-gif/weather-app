@@ -3,7 +3,7 @@
 // reads as one continuous line (CLAUDE.md §4, §5).
 
 import { iconImg } from "./helpers.js";
-import { formatTemp, formatHourLabel, formatPercent } from "../format.js";
+import { formatTemp, formatHourLabel, formatPercent, precipClass } from "../format.js";
 import { tempCurveSVG } from "./tempCurve.js";
 
 const COL_W = 58; // px per hour column
@@ -17,10 +17,7 @@ export function hourlyView(rows, tz, { count = 24, markNow = true, title = "Hour
   const cols = data
     .map((h, i) => {
       const label = markNow && i === 0 ? "Now" : formatHourLabel(h.time, tz);
-      const precip =
-        h.precipProb > 0
-          ? `<div class="h-precip">${formatPercent(h.precipProb)}</div>`
-          : `<div class="h-precip muted">–</div>`;
+      const precip = `<div class="h-precip ${precipClass(h.precipProb)}">${h.precipProb > 0 ? formatPercent(h.precipProb) : "–"}</div>`;
       return `<div class="hour" style="width:${COL_W}px">
         <div class="h-time">${label}</div>
         ${iconImg(h.condition.icon, "h-icon")}

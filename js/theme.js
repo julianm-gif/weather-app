@@ -6,15 +6,18 @@
 
 import { weatherGroup } from "./wmo.js";
 
-// Three stops per gradient (top → mid → bottom). Dark, modern, "alive".
+// Three stops per gradient (top → mid → bottom). Dark mode is deliberately deep and
+// moody — even the "day" variants stay dark and characterful (richer hues, near-black
+// bottoms) so dark mode never looks like a generic bright-blue weather app. The bright
+// look lives entirely in light mode (LIGHT_GRADIENTS below).
 const GRADIENTS = {
-  clear: { day: ["#3a8dff", "#1e5fd0", "#123e94"], night: ["#1b2a5e", "#111a3c", "#0a1026"] },
-  partly: { day: ["#4f9bf0", "#3f72c4", "#2b4d8f"], night: ["#232f55", "#1a2342", "#11182e"] },
-  cloudy: { day: ["#7089a6", "#566c87", "#3e4f64"], night: ["#2b3346", "#222838", "#171b27"] },
-  fog: { day: ["#8a96a3", "#6f7b89", "#59636f"], night: ["#2f3540", "#262b34", "#1b1f26"] },
-  rain: { day: ["#4b6884", "#35506d", "#213a52"], night: ["#1f2c3c", "#18222f", "#101620"] },
-  snow: { day: ["#8aa1bd", "#6f88a6", "#566e8a"], night: ["#2a3447", "#212a39", "#161c27"] },
-  storm: { day: ["#4a4a73", "#38345a", "#241f3e"], night: ["#20203a", "#18162b", "#0f0e1c"] },
+  clear: { day: ["#234e86", "#16315a", "#0a1830"], night: ["#152247", "#0d1730", "#060b18"] },
+  partly: { day: ["#2a4c74", "#1b3251", "#0d1c34"], night: ["#172340", "#10192e", "#080d1c"] },
+  cloudy: { day: ["#384556", "#272f3d", "#141a23"], night: ["#1f2733", "#161c26", "#0c1118"] },
+  fog: { day: ["#3f4855", "#2c333d", "#1a1f27"], night: ["#222731", "#191d25", "#0e1117"] },
+  rain: { day: ["#284052", "#1a2c3a", "#0c1824"], night: ["#17242e", "#0f1a22", "#070e15"] },
+  snow: { day: ["#34465a", "#243340", "#141d29"], night: ["#1e2733", "#151d27", "#0b1118"] },
+  storm: { day: ["#2e2a4c", "#1f1b36", "#100c20"], night: ["#1a1530", "#110d22", "#070512"] },
 };
 
 // Light-mode palette: airy pastels keyed to condition (dark text reads on these).
