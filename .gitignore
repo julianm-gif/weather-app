@@ -1,0 +1,12 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Claude Code local tooling (preview server config, local settings)
+.claude/
+
+# Python bytecode from tools/
+__pycache__/
+*.pyc

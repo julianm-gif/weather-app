@@ -1,0 +1,4 @@
+# Normalize text files to LF; treat images as binary.
+* text=auto eol=lf
+*.png binary
+*.ico binary
